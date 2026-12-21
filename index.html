@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pendientes Finca</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pendientes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10170f);--ink:light-dark(#14170f,#f1f4ea);--soft:light-dark(#4d5547,#b4bfaa);--line:light-dark(#b9c2b0,#3d4a39);--field:light-dark(#fff,#182117);--band:light-dark(#edf2e6,#182117);--green:#1d4a2a;--tag:#ffd21a;--red:light-dark(#b3261e,#ff9b90)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:24px}p{margin:0}
+button,.btn{font:600 17px/1.2 system-ui,-apple-system,sans-serif;min-height:48px;padding:10px 16px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px}
+.main{background:var(--tag);border-color:var(--tag);color:#14170f}
+button:disabled{opacity:.5}
+:is(button,input,textarea,label):focus-visible,input:focus-visible+span,input:focus-visible+.btn{outline:3px solid light-dark(#0b63ce,#8cc4ff);outline-offset:2px}
+.vh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+header h1{font-size:22px}
+#estado{font-size:14px;text-align:right;opacity:.95}
+#aviso-resp{background:#b3261e;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;font-weight:600;font-size:15px}
+#aviso-resp button{background:#fff;color:#8d1710;border-color:#fff;min-height:44px;flex:none}
+
+.tab{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:18px 16px 28px;max-width:760px;margin:auto}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--green);flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;border-radius:0;color:#cfe0c8;min-height:58px;font-size:16px;flex-direction:column;gap:2px;padding:6px}
+nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--tag)}
+nav small{font-size:12px;font-weight:500}
+
+/* Formulario */
+form{display:grid;gap:18px}
+label.t,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+textarea,input[type=text]{width:100%;font:17px/1.4 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:8px;padding:12px;min-height:50px}
+textarea{min-height:88px;resize:vertical}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tres label{position:relative}
+.tres span{display:flex;align-items:center;justify-content:center;min-height:54px;border:2px solid var(--line);border-radius:8px;background:var(--field);font-weight:700;cursor:pointer}
+.tres input:checked+span{background:var(--c);border-color:var(--c);color:#fff}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dos>div{position:relative}.dos .btn{width:100%;background:var(--field)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips:empty{display:none}
+.chips button{min-height:44px;font-size:16px;font-weight:500;padding:6px 14px;border:1px solid var(--line);background:var(--field)}
+.chips button.mapa{border:2px solid var(--green);font-weight:700}
+.fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.fotos:empty{display:none}
+.fotos div{display:grid;gap:4px}.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.fotos button{min-height:44px;font-size:15px;padding:4px;border:1px solid var(--line)}
+.ubic{background:var(--band);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.ubic p{font-size:16px}.ubic .s{color:var(--soft);font-size:15px}
+.ubic .fila{display:flex;flex-wrap:wrap;gap:8px}.ubic button{min-height:44px;font-size:16px;padding:6px 14px;border-width:1px}
+#error{color:var(--red);font-weight:700}
+.acc{display:flex;gap:8px}.acc .main{flex:1;min-height:56px;font-size:19px}
+
+/* Lista */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.filtros button{min-height:44px;font-size:16px;padding:6px 12px;border:1px solid var(--line)}
+.filtros button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+#items{list-style:none;margin:0;padding:0}
+#items>li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.tag{width:54px;height:64px;color:#14170f;font:800 26px/1 system-ui,sans-serif;position:relative;display:grid;place-items:end center;padding-bottom:10px;background:var(--tag);border-radius:16px 16px 8px 8px}
+.tag::before{content:"";position:absolute;top:7px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#14170f}
+.hecha .tag{background:var(--line)}
+.d{font-weight:700;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.hecha .d{text-decoration:line-through}
+.m{color:var(--soft);overflow-wrap:anywhere}
+.min{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.min:empty{display:none}
+.min button{padding:0;border:0;min-height:0}.min img{width:84px;height:84px;object-fit:cover;border-radius:6px;display:block}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ops button{min-height:44px;font-size:16px;padding:6px 12px;border-width:1px}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px;border:1px solid var(--ink);border-radius:8px;font-weight:700;cursor:pointer}
+.chk input{width:24px;height:24px;margin:0;accent-color:#1d4a2a}
+.hecha .chk{background:var(--green);border-color:var(--green);color:#fff}
+.sep{color:var(--soft);font-weight:700;padding:18px 0 0}
+#vacio{padding:24px 0;color:var(--soft)}
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.acciones .main{grid-column:1/-1;min-height:56px;font-size:19px}
+.resp{margin-top:28px;border-top:2px solid var(--line);padding-top:18px;display:grid;gap:10px}
+.resp p{color:var(--soft);font-size:15px}
+.resp .dos .btn{background:transparent}
+
+/* Mapa */
+#t-mapa{display:flex;flex-direction:column;overflow:hidden}
+#t-mapa .barra{padding:8px 12px;background:var(--band);display:grid;gap:6px;flex:none}
+#t-mapa .filtros{margin:0}
+#pick{background:var(--tag);color:#14170f;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;flex:none}
+#pick button{min-height:44px;border-color:#14170f}
+#mapa{flex:1;background:#2a3a2a}
+.mbtns{position:absolute;right:10px;bottom:16px;z-index:500;display:grid;gap:8px}
+.mbtns button{background:#fff;color:#14170f;border:0;box-shadow:0 2px 6px #0006;min-height:48px;font-size:15px}
+#mapwrap{position:relative;flex:1;display:flex}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 5px #0008;display:grid;place-items:center}
+.pin b{transform:rotate(45deg);color:#fff;font:800 14px/1 system-ui,sans-serif}
+.lbl{background:none;border:0;box-shadow:none;color:#fff;font:700 12px/1 system-ui,sans-serif;text-shadow:0 0 3px #000,0 0 3px #000}
+.lbl::before{display:none}
+.pop{font:15px/1.4 system-ui,sans-serif;max-width:230px}.pop b{display:block;font-size:16px;margin-bottom:2px}
+.pop img{width:100%;border-radius:6px;margin-top:6px;display:block}
+.pop button{min-height:40px;font-size:15px;padding:4px 10px;border:1px solid #14170f;color:#14170f;margin-top:8px;width:100%}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:#14170f;color:#fff;border-radius:10px;padding:12px 14px;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;box-shadow:0 4px 14px #0007}
+#toast button{color:#fff;border-color:#fff;min-height:40px;flex:none}
+dialog{border:0;padding:12px;background:#10170f;color:#fff;max-width:96vw;border-radius:10px}dialog::backdrop{background:#000b}
+dialog img{display:block;max-width:100%;max-height:72vh;margin:0 auto 12px}dialog button{color:#fff;border-color:#fff;width:100%;margin-top:8px}
+#instalar{background:var(--band);border-radius:10px;padding:14px;display:grid;gap:6px;margin-bottom:18px}
+</style>
+</head>
+<body>
+<header><h1>Pendientes Finca</h1><p id="estado" role="status">Abriendo…</p></header>
+<div id="aviso-resp" hidden><span id="avtxt"></span><button id="resp-ya">Respaldar</button></div>
+
+<section class="tab" id="t-anotar">
+<div class="pad">
+<div id="instalar" hidden><b>Instálela en el iPhone para usarla sin señal</b><p>Toque el botón Compartir de Safari y luego "Agregar a pantalla de inicio". Ábrala siempre desde ese ícono.</p></div>
+<form id="form" novalidate autocomplete="off">
+<h2 id="ftit">Anotar pendiente</h2>
+<div><label class="t" for="desc">Arreglo u observación</label><textarea id="desc" placeholder="Ej.: cambiar 4 postes de la cerca"></textarea></div>
+<fieldset><legend>Fotos</legend><div class="dos">
+<div><input class="vh" type="file" id="cam" accept="image/*" capture="environment"><label class="btn" for="cam">Tomar foto</label></div>
+<div><input class="vh" type="file" id="gal" accept="image/*" multiple><label class="btn" for="gal">Adjuntar foto</label></div></div>
+<div class="fotos" id="fotos"></div></fieldset>
+<div class="ubic"><p id="ubtxt">Buscando la ubicación…</p><p class="s" id="ubs"></p><div class="fila"><button type="button" id="ub-mapa">Ajustar en el mapa</button><button type="button" id="ub-quitar" hidden>Quitar ubicación</button></div></div>
+<div><label class="t" for="pot">Potrero</label><input type="text" id="pot" placeholder="Nombre del potrero" autocapitalize="words"><div class="chips" id="chips"></div></div>
+<fieldset><legend>Responsable</legend><div class="tres">
+<label style="--c:#2f6fd6"><input class="vh" type="radio" name="resp" id="r1" value="David"><span>David</span></label>
+<label style="--c:#c4660a"><input class="vh" type="radio" name="resp" id="r2" value="Daniel"><span>Daniel</span></label>
+<label style="--c:#8e3bb5"><input class="vh" type="radio" name="resp" id="r3" value="Eduard"><span>Eduard</span></label></div></fieldset>
+<p id="error" role="alert" hidden></p>
+<div class="acc"><button class="main" id="guardar">Guardar pendiente</button><button type="button" id="cancelar" hidden>Cancelar</button></div>
+</form>
+</div>
+</section>
+
+<section class="tab" id="t-lista" hidden>
+<div class="pad">
+<h2 id="ltit">Pendientes</h2>
+<div class="filtros" data-f></div>
+<ul id="items"></ul>
+<p id="vacio" hidden></p>
+<div class="acciones"><button class="main" id="pdf">PDF de todos</button><button id="copiar">Copiar texto</button><button id="ver-mapa">Ver en el mapa</button></div>
+<div class="resp">
+<h2>Respaldo</h2>
+<p>Todo se guarda en este teléfono. El respaldo es un archivo con los pendientes y las fotos; guárdelo en Archivos o mándeselo por WhatsApp. También sirve para pasar los datos a otro teléfono.</p>
+<div class="dos"><button id="exportar">Compartir respaldo</button><div><input class="vh" type="file" id="importar" accept=".json,application/json"><label class="btn" for="importar">Importar respaldo</label></div></div>
+</div>
+</div>
+</section>
+
+<section class="tab" id="t-mapa" hidden>
+<div id="pick" hidden><span>Toque en el mapa el sitio del arreglo</span><button id="pick-no">Cancelar</button></div>
+<div class="barra"><div class="filtros" data-f></div><p id="msin" class="m" style="font-size:14px"></p></div>
+<div id="mapwrap"><div id="mapa"></div>
+<div class="mbtns"><button id="yo">Mi ubicación</button><button id="bajar">Guardar mapa sin señal</button></div></div>
+</section>
+
+<nav role="tablist"><button role="tab" data-t="anotar" aria-selected="true">Anotar</button><button role="tab" data-t="lista" aria-selected="false">Pendientes<small id="ncount"></small></button><button role="tab" data-t="mapa" aria-selected="false">Mapa</button></nav>
+<div id="toast" role="status" hidden><span></span><button id="deshacer" hidden>Deshacer</button></div>
+<dialog id="ver"><img alt="Foto del pendiente"><button id="cver">Cerrar</button></dialog>
+<dialog id="txt"><p style="margin-bottom:8px">Mantenga presionado el texto, toque Seleccionar todo y luego Copiar.</p><textarea id="txta" readonly style="width:100%;min-height:50vh"></textarea><button id="ctxt">Cerrar</button></dialog>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/exifr.js"></script>
+<script src="lib/jspdf.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fecha=t=>new Date(t).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'});
+const G=['David','Daniel','Eduard'],COL={David:'#2f6fd6',Daniel:'#c4660a',Eduard:'#8e3bb5'};
+let items=new Map(),draft=vacio(),filtro='Todos',idb=null,sinDisco=false,fix=null,potreros=null,ta,verF=null,ultResp=0,tab='anotar';
+function vacio(pot=''){return{id:null,desc:'',pot,resp:'',photos:[],lat:null,lng:null,acc:null,src:null}}
+
+/* ---------- Guardado en el teléfono ---------- */
+const abrir=()=>new Promise((ok,no)=>{const r=indexedDB.open('pendientes-finca',1);r.onupgradeneeded=()=>{r.result.createObjectStore('tareas',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(s,m,f)=>new Promise((ok,no)=>{if(!idb)return no(Error('sin almacenamiento'));const t=idb.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)});
+async function poner(it){items.set(it.id,it);try{await tx('tareas','readwrite',s=>s.put(it));return true}catch(e){sinDisco=true;estado();return false}}
+const kv=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)).catch(()=>{});
+let td;const guardaDraft=ya=>{clearTimeout(td);const f=()=>kv('draft',draft);return ya?f():(td=setTimeout(f,250))};
+
+const vivos=()=>[...items.values()].filter(i=>!i.deleted).sort((a,b)=>a.created-b.created);
+const numerados=()=>vivos().map((i,k)=>({...i,n:k+1}));
+const deFiltro=()=>{const v=numerados();return filtro==='Hechas'?v.filter(i=>i.done):v.filter(i=>!i.done&&(filtro==='Todos'||i.resp===filtro))};
+const sinResp=()=>[...items.values()].filter(i=>i.updated>ultResp).length;
+
+function estado(){
+  const e=$('estado'),n=sinResp();
+  e.textContent=sinDisco?'No se está guardando':navigator.onLine?'Guardado en el teléfono':'Sin señal · guardado';
+  $('aviso-resp').hidden=!n||sinDisco;$('avtxt').textContent=n===1?'1 cambio sin respaldar':n+' cambios sin respaldar';
+  if(sinDisco){$('aviso-resp').hidden=false;$('avtxt').textContent='Este teléfono no deja guardar. Respalde ya.'}
+}
+function avisar(t,undo){clearTimeout(ta);$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('deshacer').hidden=!undo;$('deshacer').onclick=()=>{undo();$('toast').hidden=true};ta=setTimeout(()=>$('toast').hidden=true,6000)}
+
+/* ---------- Pestañas ---------- */
+function ir(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  for(const x of['anotar','lista','mapa'])$('t-'+x).hidden=x!==t;
+  if(t==='mapa'){iniMapa();setTimeout(()=>{mapa.invalidateSize();pintaMapa()},50)}
+  gps(t==='anotar')}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(picking)finPick();ir(b.dataset.t)}};
+
+/* ---------- Ubicación ---------- */
+let wid=null;
+function gps(on){if(!navigator.geolocation)return;if(on&&wid==null)wid=navigator.geolocation.watchPosition(p=>{fix={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};pintaUbic();if(yoMk)yoMk.setLatLng([fix.lat,fix.lng])},e=>{if(!fix){$('ubtxt').textContent=e.code===1?'El teléfono no da permiso de ubicación.':'No se pudo leer el GPS todavía.';$('ubs').textContent=e.code===1?'Actívelo en Ajustes > Privacidad > Localización > Safari. También puede marcar el punto en el mapa.':'Puede marcar el punto en el mapa.'}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
+  else if(!on&&wid!=null){navigator.geolocation.clearWatch(wid);wid=null}}
+const ptEn=(x,y,r)=>{let d=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)d=!d}return d};
+function potreroDe(lat,lng){if(!potreros||lat==null)return null;for(const f of potreros.features){const[o,...h]=f.geometry.coordinates;if(ptEn(lng,lat,o)&&!h.some(r=>ptEn(lng,lat,r)))return f.properties.n}return null}
+const ubicDe=d=>d.lat!=null?d:(fix&&Date.now()-fix.t<120000?{lat:fix.lat,lng:fix.lng,acc:fix.acc,src:'gps'}:null);
+function pintaUbic(){
+  const u=ubicDe(draft),q=$('ubtxt');$('ub-quitar').hidden=draft.lat==null;
+  if(!u){q.textContent=draft.id?'Este pendiente no tiene ubicación.':'Buscando la ubicación…';$('ubs').textContent='Si tarda, márquela en el mapa.';pintaChips();return}
+  const k=potreroDe(u.lat,u.lng);
+  q.textContent=u.src==='foto'?'Ubicación tomada de la foto':u.src==='mapa'?'Ubicación marcada en el mapa':`Ubicación del GPS${u.acc?` (±${u.acc} m)`:''}`;
+  $('ubs').textContent=(k?`Cae en el potrero ${k} del mapa. `:'Fuera de los potreros del mapa. ')+`${u.lat.toFixed(5)}, ${u.lng.toFixed(5)}`;
+  pintaChips()}
+$('ub-quitar').onclick=()=>{Object.assign(draft,{lat:null,lng:null,acc:null,src:null});pintaUbic();guardaDraft()};
+
+/* ---------- Formulario ---------- */
+const src=p=>p.data;
+function pintaFotos(){$('fotos').innerHTML=draft.photos.map((p,i)=>`<div><img src="${esc(src(p))}" alt="Foto ${i+1}"><button type="button" data-q="${i}">Quitar</button></div>`).join('')}
+function pintaChips(){const u=ubicDe(draft),k=u&&potreroDe(u.lat,u.lng);
+  const ps=[...new Map(vivos().slice().reverse().map(i=>[i.pot.toLowerCase(),i.pot])).values()].filter(x=>!k||x!==k).slice(0,6);
+  $('chips').innerHTML=(k&&draft.pot!==k?`<button type="button" class="mapa" data-p="${esc(k)}">Usar potrero ${esc(k)} del mapa</button>`:'')+ps.map(x=>`<button type="button" data-p="${esc(x)}">${esc(x)}</button>`).join('')}
+function pintaForm(){
+  $('desc').value=draft.desc;$('pot').value=draft.pot;document.querySelectorAll('[name=resp]').forEach(r=>r.checked=r.value===draft.resp);
+  $('ftit').textContent=draft.id?'Editar pendiente':'Anotar pendiente';$('guardar').textContent=draft.id?'Guardar cambios':'Guardar pendiente';$('cancelar').hidden=!draft.id;$('error').hidden=true;pintaFotos();pintaUbic()}
+async function reducir(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{id:uid(),data:c.toDataURL('image/jpeg',.7),w:c.width,h:c.height}}finally{URL.revokeObjectURL(u)}}
+let cargando=Promise.resolve();
+for(const i of['cam','gal'])$(i).onchange=e=>{const fs=[...e.target.files];e.target.value='';const d=draft;cargando=cargando.then(async()=>{for(const f of fs){
+  let g=null;try{g=await exifr.gps(f)}catch(x){}
+  try{const p=await reducir(f);d.photos.push(p);
+    if(g&&isFinite(g.latitude)&&d.src!=='mapa'){Object.assign(d,{lat:g.latitude,lng:g.longitude,acc:null,src:'foto'})}
+    if(d===draft){pintaFotos();pintaUbic();await guardaDraft(true)}}catch(x){avisar('No se pudo leer esa foto.')}}})};
+$('fotos').onclick=e=>{const q=e.target.dataset.q;if(q!=null){draft.photos.splice(+q,1);pintaFotos();guardaDraft()}};
+$('desc').oninput=e=>{draft.desc=e.target.value;guardaDraft()};
+$('pot').oninput=e=>{draft.pot=e.target.value;guardaDraft();pintaChips()};
+document.querySelectorAll('[name=resp]').forEach(r=>r.onchange=()=>{draft.resp=r.value;guardaDraft()});
+$('chips').onclick=e=>{const p=e.target.dataset.p;if(p!=null){draft.pot=$('pot').value=p;guardaDraft();pintaChips()}};
+$('cancelar').onclick=()=>{draft=vacio();pintaForm();guardaDraft(true)};
+$('form').onsubmit=async e=>{e.preventDefault();$('guardar').disabled=true;
+  try{await cargando;const d=draft,desc=d.desc.trim(),pot=d.pot.trim(),f=[];
+  if(!desc&&!d.photos.length)f.push('qué hay que hacer (o una foto)');if(!pot)f.push('el potrero');if(!d.resp)f.push('el responsable');
+  if(f.length){$('error').textContent='Falta '+f.join(', ')+'.';$('error').hidden=false;return}
+  const u=ubicDe(d)||{},now=Date.now(),old=d.id&&items.get(d.id);
+  const ok=await poner({id:old?old.id:uid(),desc,pot,resp:d.resp,photos:d.photos,lat:u.lat??null,lng:u.lng??null,acc:u.acc??null,src:u.src??null,done:old?!!old.done:false,created:old?old.created:now,updated:now,deleted:false});
+  draft=vacio(old?'':pot);pintaForm();await guardaDraft(true);pinta();estado();
+  avisar(!ok?'No se pudo guardar en el teléfono. Respalde ya.':u.lat==null?'Guardado, pero sin ubicación.':'Pendiente guardado.');
+  if(old)ir('lista');$('t-anotar').scrollTop=0}
+  finally{$('guardar').disabled=false}};
+
+/* ---------- Lista ---------- */
+const etPDF=()=>{const b=$('pdf');b.textContent=filtro==='Todos'?'PDF de todos':filtro==='Hechas'?'PDF de hechas':'PDF de '+filtro;b.disabled=!deFiltro().length};
+const fila=i=>`<li class="${i.done?'hecha':''}"><div class="tag" style="${i.done?'':`background:${COL[i.resp]||'var(--tag)'};color:#fff`}">${i.n}</div><div><p class="d">${esc(i.desc||'Ver foto')}</p><p class="m">Potrero ${esc(i.pot)}${i.lat==null?' · sin ubicación':''}</p><p class="m">${esc(i.resp)}, ${fecha(i.created)}</p><div class="min">${i.photos.map((f,k)=>`<button data-v="${k}" data-id="${esc(i.id)}" aria-label="Ampliar foto ${k+1}"><img loading="lazy" src="${esc(src(f))}" alt=""></button>`).join('')}</div><div class="ops"><label class="chk"><input type="checkbox" data-c="${esc(i.id)}"${i.done?' checked':''}><span>Hecha</span></label>${i.lat!=null?`<button data-a="mapa" data-id="${esc(i.id)}">Mapa</button>`:''}<button data-a="editar" data-id="${esc(i.id)}">Editar</button><button data-a="borrar" data-id="${esc(i.id)}">Borrar</button></div></div></li>`;
+function pinta(){
+  const v=numerados(),p=v.filter(i=>!i.done),h=v.filter(i=>i.done);
+  $('ltit').textContent=p.length===1?'1 pendiente':p.length+' pendientes';$('ncount').textContent=p.length?String(p.length):'';
+  const cs=[['Todos',p.length],...G.map(g=>[g,p.filter(i=>i.resp===g).length]),['Hechas',h.length]];
+  document.querySelectorAll('[data-f]').forEach(x=>x.innerHTML=cs.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filtro}">${k} ${n}</button>`).join(''));
+  const l=deFiltro().slice().reverse(),hx=filtro==='Hechas'?[]:h.filter(i=>filtro==='Todos'||i.resp===filtro).slice().reverse();
+  $('items').innerHTML=l.map(fila).join('')+(hx.length?`<li class="sep">Ya hechas (${hx.length})</li>`+hx.map(fila).join(''):'');
+  $('vacio').hidden=l.length+hx.length>0;$('vacio').textContent=filtro==='Hechas'?'Todavía no hay actividades hechas.':filtro==='Todos'?'Todavía no hay pendientes. Si viene de la app anterior, use Importar respaldo aquí abajo.':`${filtro} no tiene pendientes.`;
+  etPDF();$('copiar').disabled=!p.length;pintaChips();if(mapa&&tab==='mapa')pintaMapa()}
+const cambia=async(id,c)=>{const i=items.get(id);if(!i)return;await poner({...i,...c,updated:Date.now()});pinta();estado()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f] button');if(b){filtro=b.dataset.f;pinta()}});
+$('items').onchange=e=>{const id=e.target.dataset.c;if(id){const x=e.target.checked;cambia(id,{done:x});avisar(x?'Chuleada como hecha.':'Vuelve a estar pendiente.',()=>cambia(id,{done:!x}))}};
+function editar(i){draft={id:i.id,desc:i.desc,pot:i.pot,resp:i.resp,photos:[...i.photos],lat:i.lat,lng:i.lng,acc:i.acc,src:i.src};pintaForm();guardaDraft(true);ir('anotar');$('t-anotar').scrollTop=0}
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=items.get(b.dataset.id);if(!i)return;
+  if(b.dataset.v!=null){verF=i.photos[+b.dataset.v];$('ver').firstElementChild.src=src(verF);$('ver').showModal();return}
+  const a=b.dataset.a;
+  if(a==='borrar'){if(draft.id===i.id){draft=vacio();pintaForm();guardaDraft(true)}cambia(i.id,{deleted:true});avisar('Pendiente borrado.',()=>cambia(i.id,{deleted:false}))}
+  if(a==='editar')editar(i);
+  if(a==='mapa'){ir('mapa');setTimeout(()=>{mapa.setView([i.lat,i.lng],18);marcas.get(i.id)?.openPopup()},120)}};
+$('cver').onclick=()=>$('ver').close();$('ctxt').onclick=()=>$('txt').close();
+$('ver-mapa').onclick=()=>ir('mapa');
+
+/* ---------- Mapa ---------- */
+let mapa=null,capaP=null,marcas=new Map(),grupo=null,yoMk=null,picking=false;
+const TILE='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+function iniMapa(){if(mapa)return;
+  mapa=L.map('mapa',{zoomControl:true,attributionControl:true,maxZoom:19}).setView([1.9655,-75.006],15);
+  L.tileLayer(TILE,{maxZoom:19,maxNativeZoom:18,attribution:'Esri'}).addTo(mapa);
+  grupo=L.layerGroup().addTo(mapa);
+  if(potreros){capaP=L.geoJSON(potreros,{style:{color:'#ffd21a',weight:2,fillOpacity:.06,fillColor:'#ffd21a'},onEachFeature:(f,l)=>l.bindTooltip(String(f.properties.n),{permanent:true,direction:'center',className:'lbl'})}).addTo(mapa);mapa.fitBounds(capaP.getBounds(),{padding:[10,10]})}
+  mapa.on('click',e=>{if(!picking)return;Object.assign(draft,{lat:e.latlng.lat,lng:e.latlng.lng,acc:null,src:'mapa'});guardaDraft(true);finPick();ir('anotar');pintaUbic();avisar('Ubicación marcada.')});
+  const zl=()=>{const z=mapa.getZoom();document.querySelectorAll('.lbl').forEach(x=>x.style.display=z<16?'none':'')};mapa.on('zoomend',zl);zl()}
+function pin(i){const c=i.done?'#7b8577':COL[i.resp]||'#14170f';return L.divIcon({className:'',html:`<div class="pin" style="background:${c}"><b>${i.n}</b></div>`,iconSize:[34,34],iconAnchor:[17,34],popupAnchor:[0,-30]})}
+function pintaMapa(){if(!mapa)return;grupo.clearLayers();marcas.clear();const l=deFiltro();let sin=0;
+  for(const i of l){if(i.lat==null){sin++;continue}
+    const d=document.createElement('div');d.className='pop';const b=document.createElement('b');b.textContent=`${i.n}. ${i.desc||'Ver foto'}`;const m=document.createElement('div');m.textContent=`Potrero ${i.pot} · ${i.resp}`;d.append(b,m);
+    if(i.photos[0]){const im=document.createElement('img');im.src=i.photos[0].data;im.alt='';d.append(im)}
+    const bt=document.createElement('button');bt.textContent=i.done?'Volver a pendiente':'Chulear como hecha';bt.onclick=()=>{cambia(i.id,{done:!i.done});mapa.closePopup()};d.append(bt);
+    const e2=document.createElement('button');e2.textContent='Editar';e2.onclick=()=>{mapa.closePopup();editar(items.get(i.id))};d.append(e2);
+    const mk=L.marker([i.lat,i.lng],{icon:pin(i)}).bindPopup(d).addTo(grupo);marcas.set(i.id,mk)}
+  $('msin').textContent=(l.length?`${l.length-sin} en el mapa`:'Nada que mostrar con este filtro')+(sin?` · ${sin} sin ubicación (solo en la lista)`:'')}
+function finPick(){picking=false;$('pick').hidden=true}
+$('ub-mapa').onclick=()=>{picking=true;ir('mapa');$('pick').hidden=false;const u=ubicDe(draft);if(u)setTimeout(()=>mapa.setView([u.lat,u.lng],18),100)};
+$('pick-no').onclick=()=>{finPick();ir('anotar')};
+$('yo').onclick=()=>{if(!navigator.geolocation)return;avisar('Buscando su ubicación…');navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];fix={lat:ll[0],lng:ll[1],acc:Math.round(p.coords.accuracy),t:Date.now()};if(!yoMk)yoMk=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(mapa);else yoMk.setLatLng(ll);mapa.setView(ll,18);$('toast').hidden=true},()=>avisar('No se pudo leer el GPS.'),{enableHighAccuracy:true,timeout:20000})};
+/* Descargar las teselas de la finca para verlas sin señal */
+$('bajar').onclick=async()=>{if(!capaP||!('caches'in window))return avisar('Este teléfono no permite guardar el mapa.');if(!navigator.onLine)return avisar('Necesita señal para descargar el mapa.');
+  const b=capaP.getBounds().pad(.05),T=[],t2=(la,z)=>Math.floor((1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*2**z),t1=(lo,z)=>Math.floor((lo+180)/360*2**z);
+  for(let z=13;z<=18;z++)for(let x=t1(b.getWest(),z);x<=t1(b.getEast(),z);x++)for(let y=t2(b.getNorth(),z);y<=t2(b.getSouth(),z);y++)T.push(TILE.replace('{z}',z).replace('{y}',y).replace('{x}',x));
+  const c=await caches.open('teselas'),bt=$('bajar');bt.disabled=true;let k=0,mal=0;
+  for(let i=0;i<T.length;i+=6)await Promise.all(T.slice(i,i+6).map(async u=>{try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r);else mal++}}catch(e){mal++}k++;bt.textContent=`Guardando ${Math.round(k/T.length*100)}%`}));
+  bt.disabled=false;bt.textContent='Guardar mapa sin señal';avisar(mal?`Mapa guardado, faltaron ${mal} partes. Toque otra vez con mejor señal.`:'Mapa guardado. Ya se ve sin señal.')};
+
+/* ---------- PDF ---------- */
+const lim=s=>String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'');
+const hoy=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+function hacerPDF(){
+  const D=new jspdf.jsPDF({unit:'mm',format:'letter'}),W=216,H=279,M=16,cw=(W-2*M-8)/2;
+  let P=deFiltro();if(filtro==='Todos')P=P.sort((a,b)=>G.indexOf(a.resp)-G.indexOf(b.resp)||a.n-b.n);
+  const F=(s,b)=>{D.setFont('helvetica',b?'bold':'normal');D.setFontSize(s)};let y=M+6;
+  const need=h=>{if(y+h>H-M-6){D.addPage();y=M}};
+  F(20,1);D.text(filtro==='Todos'?'Pendientes de la finca':filtro==='Hechas'?'Actividades hechas':'Pendientes de '+filtro,M,y);y+=7;F(11);D.setTextColor(70);
+  const res=filtro==='Todos'?': '+G.map(g=>[g,P.filter(i=>i.resp===g).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(', '):'';
+  D.text(`${fecha(Date.now())}. ${P.length} ${P.length===1?'actividad':'actividades'}${res}.`,M,y);D.setTextColor(0);y+=5;
+  D.setDrawColor(29,74,42);D.setLineWidth(.8);D.line(M,y,W-M,y);D.setLineWidth(.2);y+=7;
+  const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+  for(const i of P){
+    need(20);D.setFillColor(...rgb(COL[i.resp]||'#ffd21a'));D.roundedRect(M,y,12,9,1.5,1.5,'F');D.setTextColor(255);F(12,1);D.text(String(i.n),M+6,y+6.3,{align:'center'});D.setTextColor(0);
+    D.text(D.splitTextToSize('Potrero '+lim(i.pot),110)[0],M+16,y+6.3);F(11);D.setTextColor(70);D.text(lim(i.resp)+(i.done?' - hecha':''),W-M,y+6.3,{align:'right'});D.setTextColor(0);y+=13;
+    for(const l of D.splitTextToSize(lim(i.desc)||'Ver foto',W-2*M)){need(6);D.text(l,M,y+3);y+=5.2}
+    if(i.lat!=null){need(6);F(10);D.setTextColor(29,90,160);const t=`Ubicación: ${i.lat.toFixed(5)}, ${i.lng.toFixed(5)} (abrir en Google Maps)`;D.textWithLink(t,M,y+3,{url:`https://www.google.com/maps?q=${i.lat},${i.lng}`});D.setTextColor(0);F(11);y+=6}
+    y+=2;
+    for(let k=0;k<i.photos.length;k+=2){const fl=i.photos.slice(k,k+2).map(g=>{const s=Math.min(cw/g.w,75/g.h);return{g,w:g.w*s,h:g.h*s}}),rh=Math.max(...fl.map(f=>f.h));
+      need(rh+3);fl.forEach((f,j)=>D.addImage(f.g.data,'JPEG',M+j*(cw+8),y,f.w,f.h));y+=rh+3}
+    y+=3;D.setDrawColor(185);D.line(M,y,W-M,y);y+=6}
+  const N=D.getNumberOfPages();for(let k=1;k<=N;k++){D.setPage(k);F(9);D.setTextColor(90);D.text(`Página ${k} de ${N}`,W-M,H-8,{align:'right'})}
+  return D.output('blob')}
+async function entregar(blob,nombre,tipo){const f=new File([blob],nombre,{type:tipo});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:nombre});return 'ok'}catch(e){if(e.name==='AbortError')return 'no'}}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return 'ok'}
+$('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;b.textContent='Generando…';
+  try{const n=`${filtro==='Todos'?'Pendientes finca':filtro==='Hechas'?'Actividades hechas':'Pendientes '+filtro} ${hoy()}.pdf`;await entregar(hacerPDF(),n,'application/pdf')}catch(e){avisar('No se pudo generar el PDF.')}finally{etPDF()}};
+async function copiar(t,ok){try{await navigator.clipboard.writeText(t);avisar(ok)}catch(e){$('txta').value=t;$('txt').showModal();$('txta').select()}}
+$('copiar').onclick=()=>{const P=numerados().filter(i=>!i.done),t=`Pendientes de la finca, ${fecha(Date.now())}\n`+G.map(g=>[g,P.filter(i=>i.resp===g)]).filter(x=>x[1].length).map(([g,l])=>`\n${g}\n`+l.map(i=>`${i.n}. Potrero ${i.pot}: ${i.desc||'ver foto'}${i.lat!=null?` (https://maps.google.com/?q=${i.lat.toFixed(5)},${i.lng.toFixed(5)})`:''}`).join('\n')).join('\n');copiar(t,'Texto copiado. Ya lo puede pegar en WhatsApp.')};
+
+/* ---------- Respaldo ---------- */
+async function respaldar(){const b=$('exportar');b.disabled=true;
+  try{const t=Date.now(),data=JSON.stringify({app:'pendientes-finca',v:1,fecha:t,items:[...items.values()]});
+    const r=await entregar(new Blob([data],{type:'application/json'}),`Respaldo pendientes finca ${hoy()}.json`,'application/json');
+    if(r==='ok'){ultResp=t;await kv('ultResp',t);estado();avisar('Respaldo listo.')}}
+  catch(e){avisar('No se pudo crear el respaldo.')}finally{b.disabled=false}}
+$('exportar').onclick=respaldar;$('resp-ya').onclick=respaldar;
+$('importar').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='pendientes-finca'||!Array.isArray(j.items))throw 0;let n=0;
+    for(const r of j.items){if(!r||typeof r.id!=='string')continue;const l=items.get(r.id);if(l&&l.updated>=r.updated)continue;
+      await poner({id:r.id,desc:String(r.desc||''),pot:String(r.pot||''),resp:String(r.resp||''),done:!!r.done,deleted:!!r.deleted,created:+r.created||Date.now(),updated:+r.updated||Date.now(),
+        lat:isFinite(r.lat)&&r.lat!==null?+r.lat:null,lng:isFinite(r.lng)&&r.lng!==null?+r.lng:null,acc:r.acc??null,src:r.src??null,
+        photos:(r.photos||[]).filter(p=>typeof p?.data==='string'&&p.data.startsWith('data:image/')).map(p=>({id:String(p.id||uid()),data:p.data,w:+p.w||1280,h:+p.h||960}))});n++}
+    pinta();estado();avisar(n?`Se importaron ${n} pendientes.`:'Ese respaldo no traía nada nuevo.')}
+  catch(x){avisar('Ese archivo no es un respaldo de esta app.')}};
+
+/* ---------- Arranque ---------- */
+addEventListener('online',estado);addEventListener('offline',estado);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('instalar').hidden=!!standalone||!/iPhone|iPad|Android/i.test(navigator.userAgent);
+fetch('potreros.json').then(r=>r.json()).then(j=>{potreros=j;pintaUbic();if(mapa&&!capaP){mapa.remove();mapa=null;if(tab==='mapa')ir('mapa')}}).catch(()=>{});
+(async()=>{
+  $('guardar').disabled=true;
+  try{idb=await abrir();for(const i of await tx('tareas','readonly',s=>s.getAll()))items.set(i.id,i);
+    const d=await tx('kv','readonly',s=>s.get('draft'));if(d)draft={...vacio(),...d};
+    ultResp=(await tx('kv','readonly',s=>s.get('ultResp')))||0;
+    navigator.storage?.persist?.().catch(()=>{})}catch(e){sinDisco=true}
+  $('guardar').disabled=false;pintaForm();pinta();estado();ir('anotar')
+})();
+}
+</script>
+</body>
+</html>
