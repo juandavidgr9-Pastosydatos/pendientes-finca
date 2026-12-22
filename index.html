@@ -36,8 +36,8 @@ header h1{font-size:22px}
 
 .tab{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .pad{padding:18px 16px 28px;max-width:760px;margin:auto}
-nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--green);flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{border:0;border-radius:0;color:#cfe0c8;min-height:58px;font-size:16px;flex-direction:column;gap:2px;padding:6px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--green);flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;border-radius:0;color:#cfe0c8;min-height:62px;font-size:14px;flex-direction:column;gap:2px;padding:6px}
 nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--tag)}
 nav small{font-size:12px;font-weight:500}
 
@@ -98,9 +98,11 @@ textarea{min-height:88px;resize:vertical}
 #vacio{padding:24px 0;color:var(--soft)}
 .acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
 .acciones .main{grid-column:1/-1;min-height:56px;font-size:19px}
-.resp{margin-top:28px;border-top:2px solid var(--line);padding-top:18px;display:grid;gap:10px}
-.resp p{color:var(--soft);font-size:15px}
-.resp .dos .btn{background:transparent}
+.resp{display:grid;gap:12px}.resp>p{color:var(--soft);font-size:15px}
+.resp .main{min-height:56px;font-size:19px;margin-top:8px}
+.dato{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.dato span{color:var(--soft)}
+.ver{margin-top:22px;padding:16px;background:var(--band);border-radius:10px;display:grid;gap:2px;text-align:center;color:var(--soft);font-size:15px}.ver b{color:var(--ink);font-size:17px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Mapa */
 #t-mapa{display:flex;flex-direction:column;overflow:hidden}
@@ -160,11 +162,20 @@ dialog img{display:block;max-width:100%;max-height:72vh;margin:0 auto 12px}dialo
 <ul id="items"></ul>
 <p id="vacio" hidden></p>
 <div class="acciones"><button class="main" id="abrir-env">Enviar tareas</button><button id="pdf">PDF de esta lista</button><button id="ver-mapa">Ver en el mapa</button></div>
-<div class="resp">
-<h2>Respaldo</h2>
-<p>Todo se guarda en este teléfono. El respaldo es un archivo con los pendientes y las fotos; guárdelo en Archivos o mándeselo por WhatsApp. También sirve para pasar los datos a otro teléfono.</p>
-<div class="dos"><button id="exportar">Compartir respaldo</button><div><input class="vh" type="file" id="importar" accept=".json,application/json"><label class="btn" for="importar">Importar respaldo</label></div></div>
 </div>
+</section>
+
+<section class="tab" id="t-resp" hidden>
+<div class="pad resp">
+<h2>Respaldo</h2>
+<p>Todo se guarda en este teléfono. La copia de seguridad es un archivo con todos los pendientes y sus fotos: guárdela en Archivos o mándesela por WhatsApp después de cada recorrido.</p>
+<div class="dato"><span>Última copia</span><b id="r-ult">Nunca</b></div>
+<div class="dato"><span>Cambios sin copiar</span><b id="r-pend">0</b></div>
+<div class="dato"><span>Guardado en el teléfono</span><b id="r-tot"></b></div>
+<button class="main" id="exportar">Descargar copia de seguridad</button>
+<input class="vh" type="file" id="importar" accept=".json,application/json"><label class="btn" for="importar">Subir copia de seguridad</label>
+<p>Subir una copia agrega lo que falte y actualiza lo que esté más nuevo en el archivo. No borra lo que ya tiene en el teléfono.</p>
+<div class="ver"><b>Pendientes Finca</b><span id="r-ver"></span><span>Pastos &amp; Datos</span></div>
 </div>
 </section>
 
@@ -175,7 +186,12 @@ dialog img{display:block;max-width:100%;max-height:72vh;margin:0 auto 12px}dialo
 <div class="mbtns"><button id="yo">Mi ubicación</button><button id="bajar">Guardar mapa sin señal</button></div></div>
 </section>
 
-<nav role="tablist"><button role="tab" data-t="anotar" aria-selected="true">Anotar</button><button role="tab" data-t="lista" aria-selected="false">Pendientes<small id="ncount"></small></button><button role="tab" data-t="mapa" aria-selected="false">Mapa</button></nav>
+<nav role="tablist">
+<button role="tab" data-t="anotar" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotar</button>
+<button role="tab" data-t="lista" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Pendientes<small id="ncount"></small></button>
+<button role="tab" data-t="mapa" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</button>
+<button role="tab" data-t="resp" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg>Respaldo</button>
+</nav>
 <div id="toast" role="status" hidden><span></span><button id="deshacer" hidden>Deshacer</button></div>
 <dialog id="ver"><img alt="Foto del pendiente"><button id="cver">Cerrar</button></dialog>
 <dialog id="enviar"><h2>Enviar tareas</h2>
@@ -193,7 +209,7 @@ dialog img{display:block;max-width:100%;max-height:72vh;margin:0 auto 12px}dialo
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fecha=t=>new Date(t).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'});
-const G=['David','Daniel','Eduard'],COL={David:'#2f6fd6',Daniel:'#c4660a',Eduard:'#8e3bb5'};
+const VERSION='1.3',G=['David','Daniel','Eduard'],COL={David:'#2f6fd6',Daniel:'#c4660a',Eduard:'#8e3bb5'};
 let items=new Map(),draft=vacio(),filtro='Todos',idb=null,sinDisco=false,fix=null,potreros=null,ta,verF=null,ultResp=0,tab='anotar';
 function vacio(pot=''){return{id:null,desc:'',pot,resp:'',photos:[],lat:null,lng:null,acc:null,src:null,urg:false}}
 
@@ -210,7 +226,12 @@ const urgPri=(a,b)=>(b.urg?1:0)-(a.urg?1:0);
 const deFiltro=()=>{const v=numerados();return filtro==='Hechas'?v.filter(i=>i.done):v.filter(i=>!i.done&&(filtro==='Todos'||(filtro==='Urgentes'?i.urg:i.resp===filtro)))};
 const sinResp=()=>[...items.values()].filter(i=>i.updated>ultResp).length;
 
-function estado(){
+async function pintaResp(){const v=vivos(),f=v.reduce((a,i)=>a+i.photos.length,0);
+  $('r-ult').textContent=ultResp?new Date(ultResp).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Nunca';
+  $('r-pend').textContent=String(sinResp());$('r-tot').textContent=`${v.length} ${v.length===1?'tarea':'tareas'}, ${f} ${f===1?'foto':'fotos'}`;
+  try{const e=await navigator.storage.estimate();$('r-tot').textContent+=` (${(e.usage/1048576).toFixed(1)} MB)`}catch(x){}
+  $('r-ver').textContent=`Versión ${VERSION}`}
+function estado(){if(tab==='resp')pintaResp();
   const e=$('estado'),n=sinResp();
   e.textContent=sinDisco?'No se está guardando':navigator.onLine?'Guardado en el teléfono':'Sin señal · guardado';
   $('aviso-resp').hidden=!n||sinDisco;$('avtxt').textContent=n===1?'1 cambio sin respaldar':n+' cambios sin respaldar';
@@ -220,7 +241,8 @@ function avisar(t,undo){clearTimeout(ta);$('toast').hidden=false;$('toast').firs
 
 /* ---------- Pestañas ---------- */
 function ir(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  for(const x of['anotar','lista','mapa'])$('t-'+x).hidden=x!==t;
+  for(const x of['anotar','lista','mapa','resp'])$('t-'+x).hidden=x!==t;
+  if(t==='resp')pintaResp();
   if(t==='mapa'){iniMapa();setTimeout(()=>{mapa.invalidateSize();pintaMapa()},50)}
   gps(t==='anotar')}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(picking)finPick();ir(b.dataset.t)}};
@@ -285,7 +307,7 @@ function pinta(){
   document.querySelectorAll('[data-f]').forEach(x=>x.innerHTML=cs.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filtro}">${k} ${n}</button>`).join(''));
   const l=deFiltro().slice().reverse().sort(urgPri),hx=filtro==='Hechas'||filtro==='Urgentes'?[]:h.filter(i=>filtro==='Todos'||i.resp===filtro).slice().reverse();
   $('items').innerHTML=l.map(fila).join('')+(hx.length?`<li class="sep">Ya hechas (${hx.length})</li>`+hx.map(fila).join(''):'');
-  $('vacio').hidden=l.length+hx.length>0;$('vacio').textContent=filtro==='Urgentes'?'No hay pendientes urgentes.':filtro==='Hechas'?'Todavía no hay actividades hechas.':filtro==='Todos'?'Todavía no hay pendientes. Si viene de la app anterior, use Importar respaldo aquí abajo.':`${filtro} no tiene pendientes.`;
+  $('vacio').hidden=l.length+hx.length>0;$('vacio').textContent=filtro==='Urgentes'?'No hay pendientes urgentes.':filtro==='Hechas'?'Todavía no hay actividades hechas.':filtro==='Todos'?'Todavía no hay pendientes. Si tiene una copia de seguridad, súbala en la pestaña Respaldo.':`${filtro} no tiene pendientes.`;
   etPDF();$('abrir-env').disabled=!p.length;pintaChips();if(mapa&&tab==='mapa')pintaMapa()}
 const cambia=async(id,c)=>{const i=items.get(id);if(!i)return;await poner({...i,...c,updated:Date.now()});pinta();estado()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-f] button');if(b){filtro=b.dataset.f;pinta()}});
@@ -388,7 +410,7 @@ async function respaldar(){const b=$('exportar');b.disabled=true;
     const r=await entregar(new Blob([data],{type:'application/json'}),`Respaldo pendientes finca ${hoy()}.json`,'application/json');
     if(r==='ok'){ultResp=t;await kv('ultResp',t);estado();avisar('Respaldo listo.')}}
   catch(e){avisar('No se pudo crear el respaldo.')}finally{b.disabled=false}}
-$('exportar').onclick=respaldar;$('resp-ya').onclick=respaldar;
+$('exportar').onclick=respaldar;$('resp-ya').onclick=()=>{ir('resp');respaldar()};
 $('importar').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(j.app!=='pendientes-finca'||!Array.isArray(j.items))throw 0;let n=0;
     for(const r of j.items){if(!r||typeof r.id!=='string')continue;const l=items.get(r.id);if(l&&l.updated>=r.updated)continue;

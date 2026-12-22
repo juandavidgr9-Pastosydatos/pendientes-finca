@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin señal.
-const V='pf-v2',APP=['./','index.html','manifest.webmanifest','potreros.json','lib/leaflet.js','lib/leaflet.css','lib/exifr.js','lib/jspdf.js','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const V='pf-v3',APP=['./','index.html','manifest.webmanifest','potreros.json','lib/leaflet.js','lib/leaflet.css','lib/exifr.js','lib/jspdf.js','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(APP)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='teselas').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
